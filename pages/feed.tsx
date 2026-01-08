@@ -233,37 +233,29 @@ export default function FeedPage() {
     });
 
     const renderComment = (c: Comment, isReply: boolean) => (
-      <div
-        key={c.id}
-        style={{
-          marginBottom: '0.5rem',
-          marginLeft: isReply ? '1.5rem' : 0,
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center' }}>
+      <div key={c.id} className={`comment ${isReply ? 'comment-reply' : ''}`}>
+        <div className="comment-header">
           {c.author?.profileImageUrl && (
             <img
               src={c.author.profileImageUrl}
               alt={c.author.displayName}
-              style={{
-                width: 24,
-                height: 24,
-                borderRadius: '50%',
-                objectFit: 'cover',
-                marginRight: '0.5rem',
-              }}
+              className="profile-avatar"
+              style={{ width: 20, height: 20 }}
             />
           )}
-          <strong>
+          <span className="comment-author">
             <a href={`/users/${c.author?.id || ''}`}>
               {c.author?.displayName || 'Anon'}
             </a>
-          </strong>
+          </span>
+          <span>•</span>
+          <span>2m</span>
         </div>
-        <div>{c.content}</div>
-        <div style={{ fontSize: '0.8rem', color: '#555' }}>
+        <div className="comment-content">{c.content}</div>
+        <div className="comment-actions">
           <button
             type="button"
+            className={`vote-btn btn-small ${c.currentUserReaction === 'like' ? 'upvoted' : ''}`}
             onClick={() =>
               handleCommentReaction(
                 c.id,
@@ -272,10 +264,11 @@ export default function FeedPage() {
               )
             }
           >
-            👍 {c.likes ?? 0}
+            ▲ {c.likes ?? 0}
           </button>
           <button
             type="button"
+            className={`vote-btn btn-small ${c.currentUserReaction === 'dislike' ? 'downvoted' : ''}`}
             onClick={() =>
               handleCommentReaction(
                 c.id,
@@ -283,18 +276,29 @@ export default function FeedPage() {
                 c.currentUserReaction === 'dislike' ? 'clear' : 'dislike',
               )
             }
-            style={{ marginLeft: '0.5rem' }}
           >
-            👎 {c.dislikes ?? 0}
+            ▼ {c.dislikes ?? 0}
           </button>
           {!isReply && (
-            <form
-              onSubmit={(e) => handleReply(e, postId, c.id)}
-              style={{ display: 'inline', marginLeft: '0.5rem' }}
+            <button
+              className="action-btn"
+              onClick={() => {
+                const replyField = document.getElementById(`reply-${c.id}`) as HTMLInputElement;
+                if (replyField) replyField.focus();
+              }}
             >
+              Reply
+            </button>
+          )}
+        </div>
+        {!isReply && (
+          <form onSubmit={(e) => handleReply(e, postId, c.id)} style={{ marginTop: '8px' }}>
+            <div className="flex gap-2">
               <input
+                id={`reply-${c.id}`}
                 type="text"
-                placeholder="Reply"
+                className="form-input"
+                placeholder="Write a reply..."
                 value={newComment[c.id] || ''}
                 onChange={(e) =>
                   setNewComment((prev) => ({
@@ -302,15 +306,16 @@ export default function FeedPage() {
                     [c.id]: e.target.value,
                   }))
                 }
-                style={{ width: 150 }}
               />
-              <button type="submit" style={{ marginLeft: '0.25rem' }}>
+              <button type="submit" className="btn btn-primary btn-small">
                 Reply
               </button>
-            </form>
-          )}
+            </div>
+          </form>
+        )}
+        <div style={{ marginLeft: isReply ? '0' : '20px' }}>
+          {(byParent[c.id] || []).map((child) => renderComment(child, true))}
         </div>
-        {(byParent[c.id] || []).map((child) => renderComment(child, true))}
       </div>
     );
 
@@ -323,128 +328,149 @@ export default function FeedPage() {
   }
 
   return (
-    <div style={{ maxWidth: 800, margin: '2rem auto', fontFamily: 'sans-serif' }}>
-      <header style={{ display: 'flex', justifyContent: 'space-between' }}>
-        <h1>Feed</h1>
-        <div>
-          <a href="/profile" style={{ marginRight: '1rem' }}>
-            Profile
-          </a>
-          <button onClick={handleLogout}>Logout</button>
+    <div className="main-content">
+      {/* Navigation Header */}
+      <nav className="navbar">
+        <div className="navbar-content">
+          <div className="logo">SocialApp</div>
+          <div className="nav-links">
+            <a href="/feed" className="nav-link active">Feed</a>
+            <a href="/profile" className="nav-link">Profile</a>
+            <button 
+              className="btn btn-secondary btn-small"
+              onClick={handleLogout}
+            >
+              Logout
+            </button>
+          </div>
         </div>
-      </header>
+      </nav>
 
-      <section style={{ margin: '1rem 0', padding: '1rem', border: '1px solid #ccc' }}>
-        <h2>Create Post</h2>
-        <form onSubmit={handleCreatePost}>
-          <div>
-            <input
-              type="text"
-              placeholder="Title"
-              value={newTitle}
-              onChange={(e) => setNewTitle(e.target.value)}
-              required
-            />
-          </div>
-          <div>
-            <textarea
-              placeholder="What's on your mind?"
-              value={newContent}
-              onChange={(e) => setNewContent(e.target.value)}
-              required
-            />
-          </div>
-          <button type="submit">Post</button>
-        </form>
-      </section>
-
-      {error && <p style={{ color: 'red' }}>{error}</p>}
-
-      <section>
-        {posts.map((post) => (
-          <article
-            key={post.id}
-            style={{
-              border: '1px solid #ccc',
-              padding: '1rem',
-              marginBottom: '1rem',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center' }}>
-              {post.author?.profileImageUrl && (
-                <img
-                  src={post.author.profileImageUrl}
-                  alt={post.author.displayName}
-                  style={{
-                    width: 32,
-                    height: 32,
-                    borderRadius: '50%',
-                    objectFit: 'cover',
-                    marginRight: '0.5rem',
-                  }}
-                />
-              )}
-              <div>
-                <h3 style={{ margin: 0 }}>{post.title}</h3>
-                <p style={{ fontSize: '0.9rem', color: '#555', margin: 0 }}>
-                  By{' '}
-                  <a href={`/users/${post.author?.id || ''}`}>
-                    {post.author?.displayName || 'Unknown'}
-                  </a>
-                </p>
-              </div>
+      <div className="container">
+        {/* Create Post Section */}
+        <section className="create-post-card">
+          <h2 className="create-post-title">Create Post</h2>
+          <form onSubmit={handleCreatePost}>
+            <div className="form-group">
+              <input
+                type="text"
+                className="form-input"
+                placeholder="Post title"
+                value={newTitle}
+                onChange={(e) => setNewTitle(e.target.value)}
+                required
+              />
             </div>
-            <p>{post.content}</p>
-            <div style={{ marginBottom: '0.5rem' }}>
-              <button
-                type="button"
-                onClick={() =>
-                  handlePostReaction(
-                    post.id,
-                    post.currentUserReaction === 'like' ? 'clear' : 'like',
-                  )
-                }
-              >
-                👍 {post.likes ?? 0}
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  handlePostReaction(
-                    post.id,
-                    post.currentUserReaction === 'dislike' ? 'clear' : 'dislike',
-                  )
-                }
-                style={{ marginLeft: '0.5rem' }}
-              >
-                👎 {post.dislikes ?? 0}
-              </button>
+            <div className="form-group">
+              <textarea
+                className="form-textarea"
+                placeholder="What's on your mind?"
+                value={newContent}
+                onChange={(e) => setNewContent(e.target.value)}
+                required
+              />
             </div>
+            <button type="submit" className="btn btn-primary">Create Post</button>
+          </form>
+        </section>
 
-            <div style={{ marginTop: '1rem' }}>
-              <h4>Comments</h4>
-              {renderCommentsForPost(post.id)}
-              <form onSubmit={(e) => handleCreateComment(e, post.id)}>
-                <input
-                  type="text"
-                  placeholder="Add a comment"
-                  value={newComment[post.id] || ''}
-                  onChange={(e) =>
-                    setNewComment((prev) => ({
-                      ...prev,
-                      [post.id]: e.target.value,
-                    }))
+        {error && (
+          <div className="alert alert-error">{error}</div>
+        )}
+
+        {/* Posts Feed */}
+        <section>
+          {posts.map((post) => (
+            <article key={post.id} className="post">
+              {/* Vote Section */}
+              <div className="post-votes">
+                <button
+                  type="button"
+                  className={`vote-btn ${post.currentUserReaction === 'like' ? 'upvoted' : ''}`}
+                  onClick={() =>
+                    handlePostReaction(
+                      post.id,
+                      post.currentUserReaction === 'like' ? 'clear' : 'like',
+                    )
                   }
-                  required
-                />
-                <button type="submit" style={{ marginLeft: '0.5rem' }}>
-                  Comment
+                >
+                  ▲
                 </button>
-              </form>
-            </div>
-          </article>
-        ))}
-      </section>
+                <div className="vote-score">{(post.likes ?? 0) - (post.dislikes ?? 0)}</div>
+                <button
+                  type="button"
+                  className={`vote-btn ${post.currentUserReaction === 'dislike' ? 'downvoted' : ''}`}
+                  onClick={() =>
+                    handlePostReaction(
+                      post.id,
+                      post.currentUserReaction === 'dislike' ? 'clear' : 'dislike',
+                    )
+                  }
+                >
+                  ▼
+                </button>
+              </div>
+
+              {/* Post Content */}
+              <div className="post-content">
+                <div className="post-header">
+                  {post.author?.profileImageUrl && (
+                    <img
+                      src={post.author.profileImageUrl}
+                      alt={post.author.displayName}
+                      className="profile-avatar"
+                      style={{ width: 20, height: 20 }}
+                    />
+                  )}
+                  <span className="post-author">
+                    <a href={`/users/${post.author?.id || ''}`}>
+                      {post.author?.displayName || 'Unknown'}
+                    </a>
+                  </span>
+                  <span>•</span>
+                  <span>2h ago</span>
+                </div>
+                
+                <h3 className="post-title">{post.title}</h3>
+                <div className="post-body">{post.content}</div>
+                
+                <div className="post-actions">
+                  <button className="action-btn">
+                    💬 {(comments[post.id] || []).length} comments
+                  </button>
+                  <button className="action-btn">📤 Share</button>
+                  <button className="action-btn">🔖 Save</button>
+                </div>
+
+                {/* Comments Section */}
+                <div className="comments-section">
+                  <form onSubmit={(e) => handleCreateComment(e, post.id)}>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        className="form-input"
+                        placeholder="Add a comment..."
+                        value={newComment[post.id] || ''}
+                        onChange={(e) =>
+                          setNewComment((prev) => ({
+                            ...prev,
+                            [post.id]: e.target.value,
+                          }))
+                        }
+                      />
+                      <button type="submit" className="btn btn-primary btn-small">
+                        Comment
+                      </button>
+                    </div>
+                  </form>
+                  
+                  {renderCommentsForPost(post.id)}
+                </div>
+              </div>
+            </article>
+          ))}
+        </section>
+      </div>
     </div>
   );
 }

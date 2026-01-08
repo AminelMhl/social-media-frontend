@@ -115,64 +115,94 @@ export default function ConversationPage() {
   }
 
   return (
-    <div style={{ fontFamily: 'sans-serif', maxWidth: 600, margin: '2rem auto' }}>
-      <h1>
-        Conversation with {otherUser ? otherUser.displayName : '...'}
-      </h1>
-      {otherUser?.profileImageUrl && (
-        <img
-          src={otherUser.profileImageUrl}
-          alt={otherUser.displayName}
-          style={{
-            width: 64,
-            height: 64,
-            borderRadius: '50%',
-            objectFit: 'cover',
-            marginBottom: '1rem',
-          }}
-        />
-      )}
-      <p>
-        <a href={`/users/${id}`}>View profile</a> | <a href="/feed">Back to feed</a>
-      </p>
-      {error && <p style={{ color: 'red' }}>{error}</p>}
-      <div
-        style={{
-          border: '1px solid #ccc',
-          padding: '1rem',
-          height: 300,
-          overflowY: 'auto',
-          marginBottom: '1rem',
-          background: '#fafafa',
-        }}
-      >
-        {loading && <p>Loading messages...</p>}
-        {!loading &&
-          messages.map((m) => (
-            <div key={m.id} style={{ marginBottom: '0.5rem' }}>
-              <strong>{m.sender?.displayName || 'User'}:</strong>{' '}
-              {m.content}
-              <div style={{ fontSize: '0.8rem', color: '#555' }}>
-                {new Date(m.createdAt).toLocaleString()}
+    <div className="main-content">
+      <nav className="navbar">
+        <div className="navbar-content">
+          <div className="logo">SocialApp</div>
+          <div className="nav-links">
+            <a href="/feed" className="nav-link">Feed</a>
+            {id && typeof id === 'string' && (
+              <a href={`/users/${id}`} className="nav-link">View profile</a>
+            )}
+          </div>
+        </div>
+      </nav>
+
+      <div className="container">
+        {error && <div className="alert alert-error">{error}</div>}
+
+        <div className="card">
+          <div className="card-header" style={{ justifyContent: 'space-between' }}>
+            <div className="flex items-center gap-2">
+              {otherUser?.profileImageUrl && (
+                <img
+                  src={otherUser.profileImageUrl}
+                  alt={otherUser.displayName}
+                  className="profile-avatar"
+                  style={{ width: 40, height: 40 }}
+                />
+              )}
+              <div>
+                <div className="card-title" style={{ marginBottom: 0 }}>
+                  {otherUser ? `Conversation with ${otherUser.displayName}` : 'Conversation'}
+                </div>
+                <div className="text-small text-muted">
+                  {id && typeof id === 'string' ? `User ID: ${id}` : ''}
+                </div>
               </div>
             </div>
-          ))}
-        {!loading && messages.length === 0 && (
-          <p>No messages yet. Start the conversation!</p>
-        )}
+            <a className="btn btn-secondary btn-small" href="/feed">
+              Back
+            </a>
+          </div>
+
+          <div className="message-container">
+            <div className="message-header">Messages</div>
+            <div className="message-list">
+              {loading && (
+                <div className="loading">
+                  <div className="spinner" /> Loading messages...
+                </div>
+              )}
+
+              {!loading && messages.length === 0 && (
+                <div className="text-muted">No messages yet. Start the conversation!</div>
+              )}
+
+              {!loading &&
+                messages.map((m) => (
+                  <div key={m.id} className="message">
+                    <div className="message-author">
+                      {m.sender?.displayName || (m.senderId === id ? 'Them' : 'You')}
+                    </div>
+                    <div className="message-content">{m.content}</div>
+                    <div className="message-time">
+                      {new Date(m.createdAt).toLocaleString()}
+                    </div>
+                  </div>
+                ))}
+            </div>
+
+            <div className="message-input-container">
+              <form onSubmit={handleSend}>
+                <div className="form-group">
+                  <textarea
+                    className="form-textarea"
+                    value={newMessage}
+                    onChange={(e) => setNewMessage(e.target.value)}
+                    placeholder="Type your message..."
+                    required
+                    style={{ minHeight: 80 }}
+                  />
+                </div>
+                <button type="submit" className="btn btn-primary">
+                  Send
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
       </div>
-      <form onSubmit={handleSend}>
-        <textarea
-          value={newMessage}
-          onChange={(e) => setNewMessage(e.target.value)}
-          placeholder="Type your message..."
-          required
-          style={{ width: '100%', height: 80 }}
-        />
-        <button type="submit" style={{ marginTop: '0.5rem' }}>
-          Send
-        </button>
-      </form>
     </div>
   );
 }

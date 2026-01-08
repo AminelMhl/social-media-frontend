@@ -10,6 +10,7 @@ COPY package.json tsconfig.json next.config.mjs next-env.d.ts ./
 RUN npm install
 
 COPY pages ./pages
+COPY styles ./styles
 
 RUN npm run build
 

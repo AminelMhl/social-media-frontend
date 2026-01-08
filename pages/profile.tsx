@@ -65,6 +65,7 @@ export default function ProfilePage() {
       }
       const data = await res.json();
       setUser(data);
+      setError(null);
     } catch (err: any) {
       setError(err.message || 'Failed to update profile');
     }
@@ -76,50 +77,115 @@ export default function ProfilePage() {
   }
 
   if (!user) {
-    return <p style={{ fontFamily: 'sans-serif' }}>Loading...</p>;
+    return (
+      <div className="main-content">
+        <nav className="navbar">
+          <div className="navbar-content">
+            <div className="logo">SocialApp</div>
+          </div>
+        </nav>
+        <div className="container">
+          <div className="loading">
+            <div className="spinner" /> Loading profile...
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return (
-    <div style={{ maxWidth: 600, margin: '2rem auto', fontFamily: 'sans-serif' }}>
-      <h1>Profile</h1>
-      <p>Email: {user.email}</p>
-      <div>
-        <label>Display Name</label>
-        <input
-          type="text"
-          value={displayName}
-          onChange={(e) => setDisplayName(e.target.value)}
-        />
-      </div>
-      <div>
-        <label>Bio</label>
-        <textarea value={bio} onChange={(e) => setBio(e.target.value)} />
-      </div>
-      <div>
-        <label>Profile Image URL</label>
-        <input
-          type="text"
-          value={profileImageUrl}
-          onChange={(e) => setProfileImageUrl(e.target.value)}
-        />
-      </div>
-      {profileImageUrl && (
-        <div style={{ margin: '0.5rem 0' }}>
-          <img
-            src={profileImageUrl}
-            alt="Profile"
-            style={{ width: 64, height: 64, borderRadius: '50%', objectFit: 'cover' }}
-          />
+    <div className="main-content">
+      <nav className="navbar">
+        <div className="navbar-content">
+          <div className="logo">SocialApp</div>
+          <div className="nav-links">
+            <a href="/feed" className="nav-link">Feed</a>
+            <a href="/profile" className="nav-link active">Profile</a>
+            <button className="btn btn-secondary btn-small" onClick={handleLogout}>
+              Logout
+            </button>
+          </div>
         </div>
-      )}
-      <button onClick={handleSave}>Save</button>
-      <button onClick={handleLogout} style={{ marginLeft: '1rem' }}>
-        Logout
-      </button>
-      {error && <p style={{ color: 'red' }}>{error}</p>}
-      <p>
-        Back to <a href="/feed">Feed</a>
-      </p>
+      </nav>
+
+      <div className="container">
+        {error && <div className="alert alert-error">{error}</div>}
+
+        <div className="profile-header">
+          {profileImageUrl ? (
+            <img
+              src={profileImageUrl}
+              alt={displayName || 'Profile'}
+              className="profile-avatar"
+            />
+          ) : (
+            <div
+              className="profile-avatar"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                background: 'var(--background-color)',
+                color: 'var(--text-secondary)',
+                fontWeight: 700,
+                fontSize: 24,
+              }}
+            >
+              {(displayName || user.email || 'U')[0]?.toUpperCase()}
+            </div>
+          )}
+
+          <div className="profile-info">
+            <h1>{displayName || user.displayName}</h1>
+            <div className="profile-meta">{user.email}</div>
+            {bio && <p className="text-muted" style={{ marginTop: 8 }}>{bio}</p>}
+          </div>
+        </div>
+
+        <div className="card">
+          <div className="card-title">Edit profile</div>
+
+          <div className="form-group">
+            <label className="form-label">Display Name</label>
+            <input
+              className="form-input"
+              type="text"
+              value={displayName}
+              onChange={(e) => setDisplayName(e.target.value)}
+            />
+          </div>
+
+          <div className="form-group">
+            <label className="form-label">Bio</label>
+            <textarea
+              className="form-textarea"
+              value={bio}
+              onChange={(e) => setBio(e.target.value)}
+              placeholder="Tell people about you"
+            />
+          </div>
+
+          <div className="form-group">
+            <label className="form-label">Profile Image URL</label>
+            <input
+              className="form-input"
+              type="text"
+              value={profileImageUrl}
+              onChange={(e) => setProfileImageUrl(e.target.value)}
+              placeholder="https://..."
+            />
+          </div>
+
+          <div className="flex gap-4">
+            <button className="btn btn-primary" onClick={handleSave}>
+              Save
+            </button>
+            <a className="btn btn-secondary" href="/feed">
+              Back to Feed
+            </a>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

@@ -37,40 +37,98 @@ export default function PublicProfilePage() {
 
   if (error) {
     return (
-      <div style={{ fontFamily: 'sans-serif', maxWidth: 600, margin: '2rem auto' }}>
-        <p style={{ color: 'red' }}>{error}</p>
+      <div className="main-content">
+        <nav className="navbar">
+          <div className="navbar-content">
+            <div className="logo">SocialApp</div>
+            <div className="nav-links">
+              <a href="/feed" className="nav-link">Feed</a>
+            </div>
+          </div>
+        </nav>
+        <div className="container">
+          <div className="alert alert-error">{error}</div>
+        </div>
       </div>
     );
   }
 
   if (!user) {
-    return <p style={{ fontFamily: 'sans-serif' }}>Loading...</p>;
+    return (
+      <div className="main-content">
+        <nav className="navbar">
+          <div className="navbar-content">
+            <div className="logo">SocialApp</div>
+          </div>
+        </nav>
+        <div className="container">
+          <div className="loading">
+            <div className="spinner" /> Loading...
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return (
-    <div style={{ fontFamily: 'sans-serif', maxWidth: 600, margin: '2rem auto' }}>
-      <h1>{user.displayName}</h1>
-      {user.profileImageUrl && (
-        <img
-          src={user.profileImageUrl}
-          alt={user.displayName}
-          style={{
-            width: 96,
-            height: 96,
-            borderRadius: '50%',
-            objectFit: 'cover',
-            marginBottom: '1rem',
-          }}
-        />
-      )}
-      <p>{user.bio}</p>
-      <p style={{ fontSize: '0.9rem', color: '#555' }}>Email: {user.email}</p>
-      <p>
-        <a href={`/messages/${user.id}`}>Message</a>
-      </p>
-      <p>
-        <a href="/feed">Back to feed</a>
-      </p>
+    <div className="main-content">
+      <nav className="navbar">
+        <div className="navbar-content">
+          <div className="logo">SocialApp</div>
+          <div className="nav-links">
+            <a href="/feed" className="nav-link">Feed</a>
+            <a href={`/messages/${user.id}`} className="nav-link">Message</a>
+          </div>
+        </div>
+      </nav>
+
+      <div className="container">
+        <div className="profile-header">
+          {user.profileImageUrl ? (
+            <img
+              src={user.profileImageUrl}
+              alt={user.displayName}
+              className="profile-avatar"
+              style={{ width: 96, height: 96 }}
+            />
+          ) : (
+            <div
+              className="profile-avatar"
+              style={{
+                width: 96,
+                height: 96,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                background: 'var(--background-color)',
+                color: 'var(--text-secondary)',
+                fontWeight: 700,
+                fontSize: 28,
+              }}
+            >
+              {(user.displayName || user.email || 'U')[0]?.toUpperCase()}
+            </div>
+          )}
+
+          <div className="profile-info">
+            <h1>{user.displayName}</h1>
+            <div className="profile-meta">{user.email}</div>
+            {user.bio && <p className="text-muted" style={{ marginTop: 8 }}>{user.bio}</p>}
+          </div>
+        </div>
+
+        <div className="card">
+          <div className="card-title">Actions</div>
+          <div className="flex gap-4">
+            <a className="btn btn-primary" href={`/messages/${user.id}`}>
+              Send Message
+            </a>
+            <a className="btn btn-secondary" href="/feed">
+              Back to Feed
+            </a>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

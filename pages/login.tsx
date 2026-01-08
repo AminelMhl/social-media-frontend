@@ -34,33 +34,57 @@ export default function LoginPage() {
   }
 
   return (
-    <div style={{ maxWidth: 400, margin: '2rem auto', fontFamily: 'sans-serif' }}>
-      <h1>Login</h1>
-      <form onSubmit={handleSubmit}>
-        <div>
-          <label>Email</label>
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
+    <div className="main-content">
+      <nav className="navbar">
+        <div className="navbar-content">
+          <div className="logo">SocialApp</div>
+          <div className="nav-links">
+            <a href="/signup" className="nav-link">Sign up</a>
+          </div>
         </div>
-        <div>
-          <label>Password</label>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
+      </nav>
+
+      <div className="container">
+        <div className="form-container">
+          <h1 className="mb-4">Login</h1>
+
+          {error && <div className="alert alert-error">{error}</div>}
+
+          <form onSubmit={handleSubmit}>
+            <div className="form-group">
+              <label className="form-label">Email</label>
+              <input
+                className="form-input"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                placeholder="you@example.com"
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Password</label>
+              <input
+                className="form-input"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                placeholder="••••••••"
+              />
+            </div>
+
+            <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>
+              Login
+            </button>
+          </form>
+
+          <p className="text-center mt-4 text-muted">
+            No account yet? <a href="/signup">Sign up</a>
+          </p>
         </div>
-        <button type="submit">Login</button>
-      </form>
-      {error && <p style={{ color: 'red' }}>{error}</p>}
-      <p>
-        No account yet? <a href="/signup">Sign up</a>
-      </p>
+      </div>
     </div>
   );
 }
